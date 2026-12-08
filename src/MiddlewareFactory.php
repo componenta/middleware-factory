@@ -65,8 +65,20 @@ final readonly class MiddlewareFactory
         }
 
         $key = ResolutionGuard::keyFor($definition);
-        $context = $key === null ? null : $this->guard->enter($key, $definition);
+        if ($key === null) {
+            return $this->resolveDefinition($definition);
+        }
 
+        $context = $this->guard->enter($key, $definition);
+        try {
+            return $this->resolveDefinition($definition);
+        } finally {
+            $this->guard->leave($context, $key);
+        }
+    }
+
+    private function resolveDefinition(mixed $definition): MiddlewareInterface
+    {
         try {
             if ($definition instanceof MiddlewareGroup) {
                 $resolved = [];
@@ -125,10 +137,6 @@ final readonly class MiddlewareFactory
             throw $e;
         } catch (Throwable $e) {
             throw MiddlewareResolutionException::fromPrevious($definition, $e);
-        } finally {
-            if ($key !== null && $context !== null) {
-                $this->guard->leave($context, $key);
-            }
         }
     }
 }
