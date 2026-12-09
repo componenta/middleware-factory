@@ -18,19 +18,6 @@ jobs:
           coverage: none
           tools: composer:v2
       - run: composer validate --strict
-      - name: Check out the verified DI 6 source
-        if: github.ref != 'refs/heads/main'
-        uses: actions/checkout@v7
-        with:
-          repository: componenta/di
-          ref: ddb3be2e6d341ea128161595a9318108fa30330f
-          path: .ci/di-source
-          persist-credentials: false
-      - name: Use the verified DI source for branch checks
-        if: github.ref != 'refs/heads/main'
-        run: >-
-          composer config repositories.componenta-di
-          '{"type":"path","url":".ci/di-source","options":{"symlink":false,"versions":{"componenta/di":"6.0.0"}}}'
       - run: composer update --no-interaction --prefer-dist
       - run: composer audit --locked --no-dev
       - run: composer check
