@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Componenta\Http\Middleware\Tests;
 
 use Componenta\Config\ConfigFactory;
+use Componenta\Config\ContainerValue;
+use Componenta\Config\Exception\InvalidContainerValueException;
 use Componenta\Config\ConfigKey;
 use Componenta\Config\Environment;
 use Componenta\DI\Attribute\CurrentRequest;
@@ -12,11 +14,12 @@ use Componenta\DI\Attribute\Header;
 use Componenta\DI\ContainerFactory;
 use Componenta\DI\CallableExecutorInterface;
 use Componenta\Http\Middleware\ConfigProvider;
+use Componenta\Http\Middleware\Factory\CompositeResolverFactory;
+use Componenta\Http\Middleware\Factory\ServiceResolverFactory;
 use Componenta\Http\Middleware\ConfigKey as MiddlewareConfigKey;
 use Componenta\Http\Middleware\PipelineConfigProvider;
 use Componenta\Http\Middleware\Resolver\MiddlewareResolverInterface;
 use Componenta\Http\Middleware\Resolver\CallableResolver;
-use Psr\Container\ContainerInterface;
 use Componenta\Http\Middleware\MiddlewareFactory;
 use Componenta\Http\Middleware\MiddlewareGroup;
 use Componenta\Http\Middleware\PipelineFactoryInterface;
@@ -106,7 +109,7 @@ it('allows applications to replace the callable resolver factory with an explici
         static fn (): array => [
             ConfigKey::DEPENDENCIES => [
                 ConfigKey::FACTORIES => [
-                    CallableResolver::class => static fn (ContainerInterface $container): CallableResolver => new CallableResolver(
+                    CallableResolver::class => static fn (ContainerValue $container): CallableResolver => new CallableResolver(
                         $container->get(CallableExecutorInterface::class),
                         static fn (mixed $result): ResponseInterface => new Response(201, [], json_encode($result, JSON_THROW_ON_ERROR)),
                     ),
@@ -172,3 +175,35 @@ it('uses an explicitly configured pipeline factory for group resolution', functi
         ->and($custom->calls)->toBe(1)
         ->and($group->process(new ServerRequest('GET', '/custom'), $terminal)->getStatusCode())->toBe(201);
 })->with(['factory provider' => [false], 'both providers' => [true]]);
+
+it('validates opaque resolver identifiers against the middleware resolver contract', function (): void {
+    $composition = (new ConfigFactory())->create(
+        new Environment([]),
+        new ConfigProvider(),
+        static fn (): array => [
+            MiddlewareConfigKey::RESOLVERS => ['extension'],
+            ConfigKey::DEPENDENCIES => [ConfigKey::SERVICES => ['extension' => new \stdClass()]],
+        ],
+    );
+    $container = (new ContainerFactory())->create($composition->config, $composition->dependencies);
+
+    expect(fn () => (new CompositeResolverFactory())($container))
+        ->toThrow(InvalidContainerValueException::class, 'extension');
+});
+
+it('preserves opaque class-name IDs when looking up runtime middleware', function (): void {
+    $middleware = new class implements MiddlewareInterface {
+        public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
+        {
+            return $handler->handle($request);
+        }
+    };
+    $composition = (new ConfigFactory())->create(new Environment([]), static fn (): array => [
+        ConfigKey::DEPENDENCIES => [ConfigKey::SERVICES => [\stdClass::class => $middleware]],
+    ]);
+    $container = (new ContainerFactory())->create($composition->config, $composition->dependencies);
+    $resolver = (new ServiceResolverFactory())($container);
+
+    expect($resolver->resolve(\stdClass::class, static fn (mixed $value): MiddlewareInterface => $value))
+        ->toBe($middleware);
+});

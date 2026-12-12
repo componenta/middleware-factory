@@ -8,7 +8,9 @@ Resolves trusted middleware definitions into PSR-15 middleware. The factory is i
 composer require componenta/middleware-factory:^3.0
 ```
 
-Requires PHP 8.5.13+, Config 4, DI 6 and Pipeline 1.1.1. The package registers its configuration provider through `extra.componenta.config-providers`. Applications without the Componenta Composer plugin can compose `Componenta\Http\Middleware\ConfigProvider` explicitly.
+Requires PHP 8.5.13+, Config 4.1, DI 6 and Pipeline 1.1.1. The package registers its configuration provider through `extra.componenta.config-providers`. Applications without the Componenta Composer plugin can compose `Componenta\Http\Middleware\ConfigProvider` explicitly.
+
+DI factories take `Componenta\Config\ContainerValue`. Each configured resolver must implement `MiddlewareResolverInterface`. Runtime middleware IDs remain opaque PSR-11 keys even when they match a class name.
 
 ## Definitions
 

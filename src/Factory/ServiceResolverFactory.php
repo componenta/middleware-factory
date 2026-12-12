@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Componenta\Http\Middleware\Factory;
 
+use Componenta\Config\ContainerValue;
 use Componenta\Http\Middleware\Resolver\ServiceResolver;
-use Psr\Container\ContainerInterface;
 
 final readonly class ServiceResolverFactory
 {
-    public function __invoke(ContainerInterface $container): ServiceResolver
+    public function __invoke(ContainerValue $container): ServiceResolver
     {
-        return new ServiceResolver($container);
+        return new ServiceResolver($container->container);
     }
 }

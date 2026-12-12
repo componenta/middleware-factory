@@ -25,12 +25,7 @@ final readonly class CompositeResolverFactory
                 throw new InvalidArgumentException('Each middleware resolver identifier must be a non-empty string.');
             }
 
-            $resolver = $container->get($id);
-            if (!$resolver instanceof MiddlewareResolverInterface) {
-                throw new InvalidArgumentException('Configured service does not implement MiddlewareResolverInterface.');
-            }
-
-            $resolvers[] = $resolver;
+            $resolvers[] = $container->get($id, MiddlewareResolverInterface::class);
         }
 
         return new CompositeResolver(...$resolvers);

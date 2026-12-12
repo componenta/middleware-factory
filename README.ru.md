@@ -8,7 +8,9 @@
 composer require componenta/middleware-factory:^3.0
 ```
 
-Требуются PHP 8.5.13+, Config 4, DI 6 и Pipeline 1.1.1. Провайдер конфигурации регистрируется через `extra.componenta.config-providers`. Без плагина Composer его можно явно передать фабрике конфигурации: `Componenta\Http\Middleware\ConfigProvider`.
+Требуются PHP 8.5.13+, Config 4.1, DI 6 и Pipeline 1.1.1. Провайдер конфигурации регистрируется через `extra.componenta.config-providers`. Без плагина Composer его можно явно передать фабрике конфигурации: `Componenta\Http\Middleware\ConfigProvider`.
+
+Фабрики DI принимают `Componenta\Config\ContainerValue`. Каждый указанный в конфигурации резолвер должен реализовать `MiddlewareResolverInterface`. При поиске middleware идентификатор остаётся обычным ключом PSR-11, даже если он совпадает с именем класса.
 
 ## Определения
 
