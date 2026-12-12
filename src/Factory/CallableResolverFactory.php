@@ -12,6 +12,6 @@ final readonly class CallableResolverFactory
 {
     public function __invoke(ContainerValue $container): CallableResolver
     {
-        return new CallableResolver($container->get(CallableExecutorInterface::class));
+        return new CallableResolver($container->service(CallableExecutorInterface::class));
     }
 }

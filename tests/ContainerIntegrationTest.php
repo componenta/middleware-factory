@@ -110,7 +110,7 @@ it('allows applications to replace the callable resolver factory with an explici
             ConfigKey::DEPENDENCIES => [
                 ConfigKey::FACTORIES => [
                     CallableResolver::class => static fn (ContainerValue $container): CallableResolver => new CallableResolver(
-                        $container->get(CallableExecutorInterface::class),
+                        $container->service(CallableExecutorInterface::class),
                         static fn (mixed $result): ResponseInterface => new Response(201, [], json_encode($result, JSON_THROW_ON_ERROR)),
                     ),
                 ],

@@ -16,10 +16,10 @@ final readonly class MiddlewareFactoryFactory
     public function __invoke(ContainerValue $container): MiddlewareFactory
     {
         return new MiddlewareFactory(
-            $container->get(MiddlewareResolverInterface::class),
-            $container->get(ServiceResolver::class),
-            $container->get(CallableResolver::class),
-            $container->get(PipelineFactoryInterface::class),
+            $container->service(MiddlewareResolverInterface::class),
+            $container->service(ServiceResolver::class),
+            $container->service(CallableResolver::class),
+            $container->service(PipelineFactoryInterface::class),
         );
     }
 }
