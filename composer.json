@@ -31,8 +31,7 @@
             ]
         },
         "branch-alias": {
-            "dev-main": "3.0.x-dev",
-            "dev-refactor/middleware-factory-audit": "3.0.x-dev"
+            "dev-main": "3.0.x-dev"
         }
     },
     "require-dev": {
