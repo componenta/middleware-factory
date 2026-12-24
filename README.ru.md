@@ -5,7 +5,7 @@
 ## Установка
 
 ```sh
-composer require componenta/middleware-factory:^3.0
+composer require componenta/middleware-factory:^3.1
 ```
 
 Требуются PHP 8.5.13+, Config 4.1, DI 6 и Pipeline 1.1.1. Провайдер конфигурации регистрируется через `extra.componenta.config-providers`. Без плагина Composer его можно явно передать фабрике конфигурации: `Componenta\Http\Middleware\ConfigProvider`.
@@ -65,7 +65,7 @@ $response = $middleware->process($request, $terminal);
 
 Адаптированный обработчик запроса обычно является финальным, но может явно передать управление дальше через атрибут запроса `RequestHandlerAdapter::FALLBACK_HANDLER_ATTRIBUTES_KEY`. Исходный запрос не изменяется. Не сохраняйте запрос и продолжение после обработки. При прямом вызове `handle()` атрибут не добавляется.
 
-Для совместимости с позиционными соглашениями single-pass и double-pass используйте необязательный пакет [componenta/middleware-legacy](https://github.com/componenta/middleware-legacy). Основная фабрика не зависит от него.
+Используйте PSR-15 `MiddlewareInterface` или вызываемый обработчик DI с `#[CurrentRequest]` и `RequestHandlerInterface`.
 
 ## Расширение разрешения
 

@@ -5,7 +5,7 @@ Resolves trusted middleware definitions into PSR-15 middleware. The factory is i
 ## Installation
 
 ```sh
-composer require componenta/middleware-factory:^3.0
+composer require componenta/middleware-factory:^3.1
 ```
 
 Requires PHP 8.5.13+, Config 4.1, DI 6 and Pipeline 1.1.1. The package registers its configuration provider through `extra.componenta.config-providers`. Applications without the Componenta Composer plugin can compose `Componenta\Http\Middleware\ConfigProvider` explicitly.
@@ -65,7 +65,7 @@ Other return values cause `UnexpectedValueException`. A normalization closure ma
 
 Request handlers are terminal by default, but an adapted request handler may explicitly delegate using the request attribute `RequestHandlerAdapter::FALLBACK_HANDLER_ATTRIBUTES_KEY`. The original request is not modified. Do not retain the request or its continuation beyond processing. Direct calls to an adapter's `handle()` do not add this attribute.
 
-For positional single-pass and double-pass compatibility, use the optional [componenta/middleware-legacy](https://github.com/componenta/middleware-legacy) package. Middleware Factory does not depend on it.
+Use a PSR-15 `MiddlewareInterface` implementation or a DI callable with `#[CurrentRequest]` and `RequestHandlerInterface`.
 
 ## Extension resolvers
 
